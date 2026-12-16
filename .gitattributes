@@ -1,0 +1,8 @@
+*.js linguist-language=java
+*.css linguist-language=java
+*.html linguist-language=java
+
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.properties text eol=lf

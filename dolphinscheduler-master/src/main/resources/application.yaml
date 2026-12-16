@@ -1,0 +1,225 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:mysql}
+  banner:
+    charset: UTF-8
+  jackson:
+    time-zone: GMT+8
+    date-format: "yyyy-MM-dd HH:mm:ss"
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://127.0.0.1:5432/dolphinscheduler
+    username: root
+    password: root
+    hikari:
+      connection-test-query: select 1
+      pool-name: DolphinScheduler
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: never
+    properties:
+      org.quartz.threadPool.threadPriority: 5
+      org.quartz.jobStore.isClustered: true
+      org.quartz.jobStore.class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+      org.quartz.scheduler.instanceId: AUTO
+      org.quartz.jobStore.tablePrefix: QRTZ_
+      org.quartz.jobStore.acquireTriggersWithinLock: true
+      org.quartz.scheduler.instanceName: DolphinScheduler
+      org.quartz.threadPool.class: org.quartz.simpl.SimpleThreadPool
+      org.quartz.jobStore.useProperties: false
+      org.quartz.threadPool.makeThreadsDaemons: true
+      org.quartz.threadPool.threadCount: 25
+      org.quartz.jobStore.misfireThreshold: 60000
+      org.quartz.scheduler.batchTriggerAcquisitionMaxCount: 25
+      org.quartz.scheduler.makeSchedulerThreadDaemon: true
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.jobStore.clusterCheckinInterval: 5000
+  cloud.discovery.client.composite-indicator.enabled: false
+
+# Mybatis-plus configuration, you don't need to change it
+mybatis-plus:
+  mapper-locations: classpath:org/apache/dolphinscheduler/dao/mapper/*Mapper.xml
+  type-aliases-package: org.apache.dolphinscheduler.dao.entity
+  type-handlers-package: org.apache.dolphinscheduler.dao.typehandler
+  configuration:
+    cache-enabled: false
+    call-setters-on-nulls: true
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: NULL
+    default-enum-type-handler: org.apache.dolphinscheduler.dao.mybatis.JdbcSafeMybatisEnumTypeHandler
+  global-config:
+    db-config:
+      id-type: auto
+    banner: false
+
+scheduler-plugin:
+  quartz:
+    using-separate-datasource: false
+
+registry:
+  type: ${REGISTRY_TYPE:nacos}
+  connection:
+    disconnected-action: ${REGISTRY_CONNECTION_DISCONNECTED_ACTION:STANDBY}
+  zookeeper:
+    namespace: ${REGISTRY_ZOOKEEPER_NAMESPACE:dolphinscheduler}
+    connect-string: ${REGISTRY_ZOOKEEPER_CONNECT_STRING:localhost:2181}
+    retry-policy:
+      base-sleep-time: 1s
+      max-sleep: 3s
+      max-retries: 5
+    session-timeout: 60s
+    connection-timeout: 15s
+    block-until-connected: 15s
+    digest: ~
+  nacos:
+    server-addr: ${NACOS_SERVER_ADDR:192.168.1.17:8848,192.168.1.19:8848,192.168.1.21:8848}
+    namespace: ${NACOS_NAMESPACE:antorchestrator}
+    group: ${NACOS_REGISTRY_GROUP:antorchestrator}
+    naming-service-name: ${NACOS_REGISTRY_SERVICE_NAME:antorchestrator-register-node-v2}
+    username: ${NACOS_USERNAME:dev}
+    password: "${NACOS_PASSWORD:}"
+    access-key: ${NACOS_ACCESS_KEY:}
+    secret-key: ${NACOS_SECRET_KEY:}
+    timeout: 5s
+    subscribe-poll-interval: 30s
+    connection-check-interval: 2s
+    connection-suspend-timeout: 120s
+    instance-count-warn-threshold: 500
+  lock-backend:
+    type: jdbc
+    jdbc:
+      heartbeat-refresh-interval: 3s
+      session-timeout: 60s
+
+master:
+  listen-port: 5678
+  max-heartbeat-interval: 10s
+  server-load-protection:
+    enabled: true
+    max-system-cpu-usage-percentage-thresholds: 1
+    max-jvm-cpu-usage-percentage-thresholds: 1
+    max-system-memory-usage-percentage-thresholds: 1
+    max-disk-usage-percentage-thresholds: 1
+    max-concurrent-workflow-instances: 2147483647
+  worker-group-refresh-interval: 5m
+  command-fetch-strategy:
+    type: ID_SLOT_BASED
+    config:
+      id-step: 1
+      fetch-size: 10
+  worker-load-balancer-configuration-properties:
+    type: DYNAMIC_WEIGHTED_ROUND_ROBIN
+    dynamic-weight-config-properties:
+      memory-usage-weight: 30
+      cpu-usage-weight: 30
+      task-thread-pool-usage-weight: 40
+
+server:
+  port: 5679
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+  health:
+    db:
+      enabled: true
+    defaults:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Override by profile
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    driver-class-name: ${ANTO_DS_MYSQL_DRIVER:com.mysql.cj.jdbc.Driver}
+    url: ${ANTO_DS_MYSQL_URL:jdbc:mysql://192.168.1.20:3306/dolphinscheduler2?characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${ANTO_DS_MYSQL_USER:root}
+    password: ${ANTO_DS_MYSQL_PASSWORD:Energy@123456}
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dameng
+  datasource:
+    driver-class-name: ${ANTO_DS_DM_DRIVER:dm.jdbc.driver.DmDriver}
+    url: ${ANTO_DS_DM_URL:jdbc:dm://192.168.1.36:5237?schema=DOLPHINSCHEDULER}
+    username: ${ANTO_DS_DM_USER:SYSDBA}
+    password: ${ANTO_DS_DM_PASSWORD:SYSDBA}
+    hikari:
+      connection-test-query: SELECT 1 FROM DUAL
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgresql
+  datasource:
+    driver-class-name: ${ANTO_DS_PG_DRIVER:org.postgresql.Driver}
+    url: ${ANTO_DS_PG_URL:jdbc:postgresql://127.0.0.1:5432/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_PG_USER:root}
+    password: ${ANTO_DS_PG_PASSWORD:root}
+    hikari:
+      connection-test-query: select 1
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+
+---
+spring:
+  config:
+    activate:
+      on-profile: highgo
+  datasource:
+    driver-class-name: ${ANTO_DS_HIGHGO_DRIVER:com.highgo.jdbc.Driver}
+    url: ${ANTO_DS_HIGHGO_URL:jdbc:highgo://192.168.1.166:5866/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_HIGHGO_USER:sysdba}
+    password: ${ANTO_DS_HIGHGO_PASSWORD:Hello@12345}
+    hikari:
+      connection-test-query: select 1
+  quartz:
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+
+---
+intfdev:
+  workflow-callback:
+    url: ${INTFDEV_WORKFLOW_CALLBACK_URL:http://tds-connector1.custom.lingshu.sh/open/intfdev-orch/workflow-instance-state-change}
+    enabled: ${INTFDEV_WORKFLOW_CALLBACK_ENABLED:true}
+    retry-times: ${INTFDEV_WORKFLOW_CALLBACK_RETRY_TIMES:1}
+    start-callback-sync: ${INTFDEV_WORKFLOW_CALLBACK_SYNC:true}

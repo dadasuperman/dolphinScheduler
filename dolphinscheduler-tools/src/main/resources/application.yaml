@@ -1,0 +1,100 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+spring:
+  main:
+    banner-mode: off
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://127.0.0.1:5432/dolphinscheduler
+    username: root
+    password: root
+    hikari:
+      connection-test-query: select 1
+      pool-name: DolphinScheduler
+
+# Mybatis-plus configuration, you don't need to change it
+mybatis-plus:
+  mapper-locations: classpath:org/apache/dolphinscheduler/dao/mapper/*Mapper.xml
+  type-aliases-package: org.apache.dolphinscheduler.dao.entity
+  type-handlers-package: org.apache.dolphinscheduler.dao.typehandler
+  configuration:
+    cache-enabled: false
+    call-setters-on-nulls: true
+    map-underscore-to-camel-case: true
+    jdbc-type-for-null: NULL
+    default-enum-type-handler: org.apache.dolphinscheduler.dao.mybatis.JdbcSafeMybatisEnumTypeHandler
+  global-config:
+    db-config:
+      id-type: auto
+    banner: false
+
+demo:
+  tenant-code: default
+  domain-name: localhost
+  api-server-port: 5173
+
+# Override by profile
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/dolphinscheduler?useUnicode=true&characterEncoding=UTF-8
+    username: root
+    password: root
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dameng
+  datasource:
+    driver-class-name: dm.jdbc.driver.DmDriver
+    url: jdbc:dm://192.168.1.36:5238?schema=DOLPHINSCHEDULER
+    username: SYSDBA
+    password: SYSDBA
+    hikari:
+      connection-test-query: SELECT 1 FROM DUAL
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgresql
+  datasource:
+    driver-class-name: ${ANTO_DS_PG_DRIVER:org.postgresql.Driver}
+    url: ${ANTO_DS_PG_URL:jdbc:postgresql://127.0.0.1:5432/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_PG_USER:root}
+    password: ${ANTO_DS_PG_PASSWORD:root}
+    hikari:
+      connection-test-query: select 1
+
+---
+spring:
+  config:
+    activate:
+      on-profile: highgo
+  datasource:
+    driver-class-name: ${ANTO_DS_HIGHGO_DRIVER:com.highgo.jdbc.Driver}
+    url: ${ANTO_DS_HIGHGO_URL:jdbc:highgo://192.168.1.166:5866/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_HIGHGO_USER:sysdba}
+    password: ${ANTO_DS_HIGHGO_PASSWORD:Hello@12345}
+    hikari:
+      connection-test-query: select 1

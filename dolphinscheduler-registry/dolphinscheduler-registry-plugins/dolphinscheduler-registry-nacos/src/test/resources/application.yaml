@@ -1,0 +1,30 @@
+#
+# Test defaults for NacosRegistry IT (overridden by @DynamicPropertySource).
+#
+registry:
+  type: nacos
+  nacos:
+    server-addr: ${NACOS_SERVER_ADDR:127.0.0.1:8848}
+    # IT 默认空串（public）；与生产 antorchestrator 命名空间不同，避免 Docker Nacos 未预建该命名空间
+    namespace: ${NACOS_NAMESPACE:}
+    group: ${NACOS_REGISTRY_GROUP:DOLPHINSCHEDULER}
+    naming-service-name: ${NACOS_REGISTRY_SERVICE_NAME:antorchestrator-registry-nodes-v2}
+    subscribe-poll-interval: 500ms
+    connection-check-interval: 200ms
+    timeout: 10s
+  lock-backend:
+    type: jdbc
+    jdbc:
+      heartbeat-refresh-interval: 300ms
+      session-timeout: 60s
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:nacos_registry_it;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:nacos-lock-schema.sql

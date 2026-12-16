@@ -1,0 +1,23 @@
+<!--
+  Bundle intf-dev supported datasource SPI shade plugins into server plugins/datasource-plugins.
+  Used by standalone-server, api-server and worker-server assemblies.
+-->
+<component xmlns="http://maven.apache.org/ASSEMBLY/2.1.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.1.0 http://maven.apache.org/xsd/assembly-2.1.0.xsd">
+    <dependencySets>
+        <dependencySet>
+            <useTransitiveDependencies>false</useTransitiveDependencies>
+            <outputDirectory>plugins/datasource-plugins</outputDirectory>
+            <includes>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-mysql:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-oracle:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-clickhouse:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-dameng:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-postgresql:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-doris:jar:shade:*</include>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-datasource-sqlserver:jar:shade:*</include>
+            </includes>
+        </dependencySet>
+    </dependencySets>
+</component>

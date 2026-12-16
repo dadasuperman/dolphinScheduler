@@ -1,0 +1,17 @@
+<!--
+  Bundle intf-dev offline canvas task SPI shade plugins into server plugins/task-plugins.
+  Used by standalone-server, api-server and worker-server assemblies.
+-->
+<component xmlns="http://maven.apache.org/ASSEMBLY/2.1.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.1.0 http://maven.apache.org/xsd/assembly-2.1.0.xsd">
+    <dependencySets>
+        <dependencySet>
+            <useTransitiveDependencies>false</useTransitiveDependencies>
+            <outputDirectory>plugins/task-plugins</outputDirectory>
+            <includes>
+                <include>org.apache.dolphinscheduler:dolphinscheduler-task-datax:jar:shade:*</include>
+            </includes>
+        </dependencySet>
+    </dependencySets>
+</component>

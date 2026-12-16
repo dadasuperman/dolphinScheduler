@@ -1,0 +1,9 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The License is at http://www.apache.org/licenses/LICENSE-2.0
+#
+
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+  org.apache.dolphinscheduler.dao.plugin.dameng.DamengDaoPluginAutoConfiguration

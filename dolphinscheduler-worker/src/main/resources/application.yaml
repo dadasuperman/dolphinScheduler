@@ -1,0 +1,152 @@
+#
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+spring:
+  banner:
+    charset: UTF-8
+  jackson:
+    time-zone: GMT+8
+    date-format: "yyyy-MM-dd HH:mm:ss"
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:mysql}
+  # registry.type: nacos + lock-backend: jdbc 需要连接 DolphinScheduler 元库（与 jdbc-registry 锁表相同）。
+  cloud.discovery.client.composite-indicator.enabled: false
+
+registry:
+  type: ${REGISTRY_TYPE:nacos}
+  connection:
+    disconnected-action: ${REGISTRY_CONNECTION_DISCONNECTED_ACTION:STANDBY}
+  zookeeper:
+    namespace: ${REGISTRY_ZOOKEEPER_NAMESPACE:dolphinscheduler}
+    connect-string: ${REGISTRY_ZOOKEEPER_CONNECT_STRING:localhost:2181}
+    retry-policy:
+      base-sleep-time: 1s
+      max-sleep: 3s
+      max-retries: 5
+    session-timeout: 60s
+    connection-timeout: 15s
+    block-until-connected: 15s
+    digest: ~
+  nacos:
+    server-addr: ${NACOS_SERVER_ADDR:192.168.1.17:8848,192.168.1.19:8848,192.168.1.21:8848}
+    namespace: ${NACOS_NAMESPACE:antorchestrator}
+    group: ${NACOS_REGISTRY_GROUP:antorchestrator}
+    naming-service-name: ${NACOS_REGISTRY_SERVICE_NAME:antorchestrator-register-node-v2}
+    username: ${NACOS_USERNAME:dev}
+    password: "${NACOS_PASSWORD:}"
+    access-key: ${NACOS_ACCESS_KEY:}
+    secret-key: ${NACOS_SECRET_KEY:}
+    timeout: 5s
+    subscribe-poll-interval: 30s
+    connection-check-interval: 2s
+    connection-suspend-timeout: 120s
+    instance-count-warn-threshold: 500
+  lock-backend:
+    type: jdbc
+    jdbc:
+      heartbeat-refresh-interval: 3s
+      session-timeout: 60s
+
+worker:
+  listen-port: 1234
+  max-heartbeat-interval: 10s
+  host-weight: 100
+  group: default
+  server-load-protection:
+    enabled: true
+    max-system-cpu-usage-percentage-thresholds: 1
+    max-jvm-cpu-usage-percentage-thresholds: 1
+    max-system-memory-usage-percentage-thresholds: 1
+    max-disk-usage-percentage-thresholds: 1
+  task-execute-threads-full-policy: REJECT
+  physical-task-config:
+    task-executor-thread-size: 100
+  tenant-config:
+    auto-create-tenant-enabled: true
+    default-tenant-enabled: true
+
+server:
+  port: 1235
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+  health:
+    db:
+      enabled: true
+    defaults:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Override by profile（与 master 共用同一套元库）
+
+---
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    driver-class-name: ${ANTO_DS_MYSQL_DRIVER:com.mysql.cj.jdbc.Driver}
+    url: ${ANTO_DS_MYSQL_URL:jdbc:mysql://192.168.1.20:3306/dolphinscheduler2?characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${ANTO_DS_MYSQL_USER:root}
+    password: ${ANTO_DS_MYSQL_PASSWORD:Energy@123456}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dameng
+  datasource:
+    driver-class-name: ${ANTO_DS_DM_DRIVER:dm.jdbc.driver.DmDriver}
+    url: ${ANTO_DS_DM_URL:jdbc:dm://192.168.1.36:5237?schema=DOLPHINSCHEDULER}
+    username: ${ANTO_DS_DM_USER:SYSDBA}
+    password: ${ANTO_DS_DM_PASSWORD:SYSDBA}
+    hikari:
+      connection-test-query: SELECT 1 FROM DUAL
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgresql
+  datasource:
+    driver-class-name: ${ANTO_DS_PG_DRIVER:org.postgresql.Driver}
+    url: ${ANTO_DS_PG_URL:jdbc:postgresql://127.0.0.1:5432/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_PG_USER:root}
+    password: ${ANTO_DS_PG_PASSWORD:root}
+    hikari:
+      connection-test-query: select 1
+
+---
+spring:
+  config:
+    activate:
+      on-profile: highgo
+  datasource:
+    driver-class-name: ${ANTO_DS_HIGHGO_DRIVER:com.highgo.jdbc.Driver}
+    url: ${ANTO_DS_HIGHGO_URL:jdbc:highgo://192.168.1.166:5866/dolphinscheduler?currentSchema=public}
+    username: ${ANTO_DS_HIGHGO_USER:sysdba}
+    password: ${ANTO_DS_HIGHGO_PASSWORD:Hello@12345}
+    hikari:
+      connection-test-query: select 1
